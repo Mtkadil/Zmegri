@@ -33,6 +33,7 @@ export default function ScreenChair({
   const [isUndoing, setIsUndoing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [buttonSize, setButtonSize] = useState<'sm' | 'md' | 'lg'>('md');
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleUndoConfirm = async () => {
@@ -143,34 +144,102 @@ export default function ScreenChair({
 
       {/* QUICK FAST ADD BUTTONS BOX PANEL */}
       <div className="bg-[#0E0E10] border border-white/5 rounded-3xl p-5 mb-5 shadow-lg text-left">
-        <h3 className="text-[10px] uppercase tracking-[0.2em] text-[#8E8E93] font-bold mb-3 pl-1">
-          Servizi Rapidi
-        </h3>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4 pl-1">
+          <h3 className="text-[10px] uppercase tracking-[0.2em] text-[#8E8E93] font-bold">
+            Servizi Rapidi
+          </h3>
+          
+          {/* Sizing Controller panel */}
+          <div className="flex items-center gap-1 bg-black/40 border border-white/5 rounded-xl p-1 self-start sm:self-auto shadow-inner">
+            <span className="text-[8px] uppercase tracking-wider text-stone-500 font-extrabold px-1.5 hidden xs:inline">Taglia:</span>
+            <button
+              type="button"
+              onClick={() => setButtonSize('sm')}
+              className={`px-2 py-1 text-[8px] uppercase tracking-wider font-extrabold rounded-lg transition-all cursor-pointer ${
+                buttonSize === 'sm'
+                  ? 'bg-gradient-to-r from-gold-primary to-gold-light text-black shadow-md font-extrabold'
+                  : 'text-stone-500 hover:text-stone-300'
+              }`}
+            >
+              Compatta
+            </button>
+            <button
+              type="button"
+              onClick={() => setButtonSize('md')}
+              className={`px-2 py-1 text-[8px] uppercase tracking-wider font-extrabold rounded-lg transition-all cursor-pointer ${
+                buttonSize === 'md'
+                  ? 'bg-gradient-to-r from-gold-primary to-gold-light text-black shadow-md font-extrabold'
+                  : 'text-stone-500 hover:text-stone-300'
+              }`}
+            >
+              Media
+            </button>
+            <button
+              type="button"
+              onClick={() => setButtonSize('lg')}
+              className={`px-2 py-1 text-[8px] uppercase tracking-wider font-extrabold rounded-lg transition-all cursor-pointer ${
+                buttonSize === 'lg'
+                  ? 'bg-gradient-to-r from-gold-primary to-gold-light text-black shadow-md font-extrabold'
+                  : 'text-stone-500 hover:text-stone-300'
+              }`}
+            >
+              Grande
+            </button>
+          </div>
+        </div>
         
-        <div className="grid grid-cols-2 gap-3">
+        <div className={`grid gap-3 ${
+          buttonSize === 'sm' 
+            ? 'grid-cols-3 gap-2' 
+            : buttonSize === 'md'
+              ? 'grid-cols-2 gap-3'
+              : 'grid-cols-2 gap-4'
+        }`}>
           {prices.map((service, index) => {
             const isHighlight = index % 2 === 0;
+            
+            // Layout dimensions based on buttonSize
+            const paddingClass = 
+              buttonSize === 'sm' 
+                ? 'py-3.5 px-3 rounded-xl min-h-[72px]' 
+                : buttonSize === 'md'
+                  ? 'py-5 px-4 rounded-2xl min-h-[96px]'
+                  : 'py-6.5 px-5 rounded-3xl min-h-[116px]';
+                  
+            const textClass = 
+              buttonSize === 'sm' 
+                ? 'text-[7.5px]' 
+                : 'text-[9px]';
+                
+            const amountClass = 
+              buttonSize === 'sm' 
+                ? 'text-base' 
+                : buttonSize === 'md'
+                  ? 'text-xl'
+                  : 'text-2xl';
+
             return (
               <button
                 key={service.id}
                 type="button"
                 disabled={isSaving}
                 onClick={() => handleQuickAdd(service.amount)}
-                className={
-                  isHighlight
-                    ? "bg-gradient-to-br from-[#D4AF37] via-[#FCF6BA] to-[#B38728] text-black font-extrabold rounded-2xl py-5 px-4 shadow-[0_4px_15px_rgba(215,180,60,0.15)] hover:brightness-110 active:scale-95 disabled:scale-100 disabled:opacity-40 transition-all cursor-pointer font-sans relative overflow-hidden group text-left"
-                    : "bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 text-white font-bold rounded-2xl py-5 px-4 active:scale-95 disabled:scale-100 disabled:opacity-40 transition-all cursor-pointer font-sans relative text-left"
-                }
+                className={`
+                  ${isHighlight
+                    ? "bg-gradient-to-br from-[#D4AF37] via-[#FCF6BA] to-[#B38728] text-black font-extrabold shadow-[0_4px_15px_rgba(215,180,60,0.15)] hover:brightness-110 active:scale-95 disabled:scale-100 disabled:opacity-40 transition-all cursor-pointer font-sans relative overflow-hidden group text-left"
+                    : "bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 text-white font-bold active:scale-95 disabled:scale-100 disabled:opacity-40 transition-all cursor-pointer font-sans relative text-left"
+                  } ${paddingClass}
+                `}
               >
                 {/* Visual hover feedback on highlight button */}
                 {isHighlight && (
                   <span className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 )}
                 <div className="flex flex-col justify-between h-full">
-                  <span className={`text-[9px] uppercase tracking-wider mb-2 leading-none block truncate ${isHighlight ? 'text-black/60 font-bold' : 'text-[#8E8E93]'}`}>
+                  <span className={`uppercase tracking-wider mb-2 leading-none block truncate ${textClass} ${isHighlight ? 'text-black/75 font-extrabold' : 'text-[#8E8E93]'}`}>
                     {service.label}
                   </span>
-                  <span className={`text-xl font-mono ${isHighlight ? 'text-black' : 'text-gold-primary'}`}>
+                  <span className={`font-mono font-black ${amountClass} ${isHighlight ? 'text-black' : 'text-gold-primary'}`}>
                     +{service.amount}€
                   </span>
                 </div>

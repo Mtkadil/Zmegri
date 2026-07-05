@@ -24,8 +24,8 @@ service cloud.firestore {
 
     function isValidChair(data) {
       return data.total is number && data.total >= 0 && data.total <= 10000000
-        && (!data.keys().hasAny(['updatedAt']) || data.updatedAt == request.time || data.updatedAt == null)
-        && (!data.keys().hasAny(['history']) || (
+        && (!('updatedAt' in data) || data.updatedAt == request.time || data.updatedAt == null)
+        && (!('history' in data) || (
             data.history is list 
             && data.history.size() <= 600
         ));
