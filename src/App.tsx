@@ -473,7 +473,7 @@ export default function App() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#050505] text-white flex flex-col items-center justify-center font-sans">
+      <div className="min-h-screen bg-gradient-to-tr from-[#050506] via-[#0b0a0c] to-[#121013] text-white flex flex-col items-center justify-center font-sans">
         <div className="w-10 h-10 rounded-full border-t-2 border-gold-primary animate-spin mb-4" />
         <p className="font-serif tracking-wider text-stone-400 text-sm uppercase">Caricamento Salone...</p>
       </div>
@@ -481,10 +481,10 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#050505] text-[#F5F5F7] font-sans flex flex-col p-4 md:p-8 overflow-x-hidden relative selection:bg-gold-primary selection:text-black">
+    <div className="min-h-screen bg-gradient-to-tr from-[#050506] via-[#0b0a0c] to-[#121013] text-[#F5F5F7] font-sans flex flex-col p-4 md:p-8 overflow-x-hidden relative selection:bg-gold-primary selection:text-black">
       {/* Background Mesh Gradients */}
-      <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-amber-900/20 rounded-full blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-[-10%] right-[-5%] w-[500px] h-[500px] bg-blue-900/10 rounded-full blur-[100px] pointer-events-none"></div>
+      <div className="absolute top-[-20%] left-[-10%] w-[800px] h-[800px] bg-gradient-to-br from-amber-600/10 to-transparent rounded-full blur-[140px] pointer-events-none"></div>
+      <div className="absolute bottom-[-10%] right-[-5%] w-[700px] h-[700px] bg-gradient-to-tr from-gold-primary/5 to-transparent rounded-full blur-[120px] pointer-events-none"></div>
 
       {/* Main layout wrapper */}
       <div className="w-full max-w-2xl mx-auto flex-1 flex flex-col justify-between py-4 relative z-10">
@@ -496,7 +496,7 @@ export default function App() {
               Zmegri Barbershop
             </h1>
             <p className="text-[9px] tracking-[0.3em] uppercase text-[#8E8E93]">
-              Luxury Cash Live &bull; Management App
+              digital book &bull; Management App
             </p>
           </div>
           <div className="flex gap-3 w-full sm:w-auto items-center">
@@ -507,7 +507,7 @@ export default function App() {
                 className="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 hover:border-red-500/40 px-3.5 py-2 rounded-xl text-[9px] uppercase tracking-widest font-mono font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 h-[34px] active:scale-95 duration-100"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                Blocca
+                Logout
               </button>
             )}
             <div className="bg-white/5 border border-white/10 backdrop-blur-md px-4 py-2 rounded-xl flex items-center gap-2.5 flex-1 sm:flex-initial h-[34px]">
@@ -563,7 +563,7 @@ export default function App() {
                 />
               </div>
             ) : currentScreen === 'chair-screen' && selectedChair !== null ? (
-              /* If Admin/Owner is inspecting a sedia */
+              /* If Admin/Owner is inspecting a poltrona */
               <div key="chair" className="w-full">
                 <ScreenChair
                   chairNum={selectedChair}

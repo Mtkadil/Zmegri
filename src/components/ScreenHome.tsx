@@ -55,7 +55,7 @@ export default function ScreenHome({ onNavigate }: ScreenHomeProps) {
           className="w-full bg-gradient-to-br from-[#D4AF37] via-[#FCF6BA] to-[#B38728] hover:brightness-110 active:scale-[0.98] transition-all text-black font-bold rounded-2xl py-5 flex items-center justify-center gap-2.5 shadow-lg shadow-amber-900/20 cursor-pointer text-base font-sans uppercase tracking-[1px]"
         >
           <DollarSign className="w-5 h-5 stroke-[2.5]" />
-          Accedi alle Sedie
+          Accedi alle Poltrone
         </button>
         
         {devClicks > 0 && (

@@ -42,6 +42,7 @@ export default function ScreenAdmin({
 }: ScreenAdminProps) {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [showConfirm, setShowConfirm] = useState(false);
+  const [showResetAfterExportConfirm, setShowResetAfterExportConfirm] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [expandedChairs, setExpandedChairs] = useState<{ [key: string]: boolean }>({});
   const [showLinks, setShowLinks] = useState(false);
@@ -106,7 +107,7 @@ export default function ScreenAdmin({
         all.push({
           ...item,
           chairNum: num,
-          barberName: barberNames[key] || `Sedia ${num}`
+          barberName: barberNames[key] || `Poltrona ${num}`
         });
       });
     });
@@ -372,7 +373,7 @@ export default function ScreenAdmin({
         [`Esportato il:`, `${today} alle ${new Date().toLocaleTimeString('it-IT')}`],
         [''],
         ['RIASSUNTO INCASSI'],
-        ['Sedia', 'Barbiere', 'Incasso Totale (€)', 'Contanti (€)', 'POS/Carta (€)'],
+        ['Poltrona', 'Barbiere', 'Incasso Totale (€)', 'Contanti (€)', 'POS/Carta (€)'],
       ];
 
       Object.keys(barberNames).filter(k => k.startsWith('chair')).forEach((key) => {
@@ -391,18 +392,18 @@ export default function ScreenAdmin({
           }
         });
 
-        rows.push([`Sedia 0${num}`, name, total.toString(), chairCash.toString(), chairCard.toString()]);
+        rows.push([`Poltrona 0${num}`, name, total.toString(), chairCash.toString(), chairCard.toString()]);
       });
 
       rows.push(['TOTALE GENERALE', '', grandTotal.toString(), grandCashTotal.toString(), grandCardTotal.toString()]);
       rows.push(['']);
       rows.push(['DETTAGLIO TRANSAZIONI']);
-      rows.push(['Timestamp', 'Sedia', 'Barbiere', 'Importo (€)', 'Metodo di Pagamento']);
+      rows.push(['Timestamp', 'Poltrona', 'Barbiere', 'Importo (€)', 'Metodo di Pagamento']);
 
       globalHistory.forEach(item => {
         const itemTime = new Date(item.timestamp).toLocaleString('it-IT');
         const paymentMethodLabel = item.paymentMethod === 'card' ? 'Carta/POS' : 'Contanti';
-        rows.push([itemTime, `Sedia 0${item.chairNum}`, item.barberName, item.amount.toString(), paymentMethodLabel]);
+        rows.push([itemTime, `Poltrona 0${item.chairNum}`, item.barberName, item.amount.toString(), paymentMethodLabel]);
       });
 
       // 5. Prepare data rows for "Totale Poltrone" (summary tab)
@@ -411,7 +412,7 @@ export default function ScreenAdmin({
         [`Ultimo Aggiornamento:`, `${today} alle ${new Date().toLocaleTimeString('it-IT')}`],
         [''],
         ['TABELLA RIASSUNTIVA INCASSI'],
-        ['Sedia', 'Barbiere', 'Incasso Totale (€)', 'Incasso Contanti (€)', 'Incasso POS/Carta (€)', 'Percentuale sul Totale (%)'],
+        ['Poltrona', 'Barbiere', 'Incasso Totale (€)', 'Incasso Contanti (€)', 'Incasso POS/Carta (€)', 'Percentuale sul Totale (%)'],
       ];
 
       Object.keys(barberNames).filter(k => k.startsWith('chair')).sort().forEach((key) => {
@@ -432,7 +433,7 @@ export default function ScreenAdmin({
         });
 
         summaryRows.push([
-          `Sedia 0${num}`, 
+          `Poltrona 0${num}`, 
           name, 
           total.toString(), 
           chairCash.toString(), 
@@ -485,6 +486,7 @@ export default function ScreenAdmin({
       }
 
       setSheetsExportSuccess(true);
+      setShowResetAfterExportConfirm(true);
       window.open(`https://docs.google.com/spreadsheets/d/${spreadsheetId}`, '_blank');
     } catch (err: any) {
       console.error('Sheets Export Error:', err);
@@ -559,21 +561,21 @@ export default function ScreenAdmin({
     csvContent += `Esportato il:;${todayStr} alle ${todayTimeStr}\n\n`;
     
     csvContent += `RIASSUNTO INCASSI\n`;
-    csvContent += `Sedia;Barbiere;Incasso Totale (€)\n`;
+    csvContent += `Poltrona;Barbiere;Incasso Totale (€)\n`;
     Object.keys(barberNames).filter(k => k.startsWith('chair')).forEach((key) => {
       const num = key.replace('chair', '');
       const name = barberNames[key];
       const total = totals[key] || 0;
-      csvContent += `Sedia 0${num};${name};${total}\n`;
+      csvContent += `Poltrona 0${num};${name};${total}\n`;
     });
     csvContent += `TOTALE GENERALE;;${grandTotal}\n\n`;
     
     csvContent += `DETTAGLIO TRANSAZIONI\n`;
-    csvContent += `Timestamp;Sedia;Barbiere;Importo (€);Metodo di Pagamento\n`;
+    csvContent += `Timestamp;Poltrona;Barbiere;Importo (€);Metodo di Pagamento\n`;
     globalHistory.forEach(item => {
       const itemTime = new Date(item.timestamp).toLocaleString('it-IT');
       const methodLabel = item.paymentMethod === 'card' ? 'Carta/POS' : 'Contanti';
-      csvContent += `"${itemTime}";Sedia 0${item.chairNum};${item.barberName};${item.amount};${methodLabel}\n`;
+      csvContent += `"${itemTime}";Poltrona 0${item.chairNum};${item.barberName};${item.amount};${methodLabel}\n`;
     });
     
     const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -582,6 +584,7 @@ export default function ScreenAdmin({
     link.setAttribute('href', url);
     link.setAttribute('download', `Zmegri_Report_${todayStr.replace(/\//g, '-')}.csv`);
     link.click();
+    setShowResetAfterExportConfirm(true);
   };
 
   const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0);
@@ -617,6 +620,7 @@ export default function ScreenAdmin({
     await onReset();
     setIsResetting(false);
     setShowConfirm(false);
+    setShowResetAfterExportConfirm(false);
   };
 
   const percent = (val: number) => {
@@ -651,10 +655,10 @@ export default function ScreenAdmin({
         <div className="flex flex-wrap gap-1 p-1 bg-[#0A0A0C] border border-white/5 rounded-2xl shadow-xl">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`px-4 py-2 rounded-xl text-[10px] uppercase tracking-widest font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-[10px] uppercase tracking-widest font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
               activeTab === 'overview' 
-                ? 'bg-gradient-to-r from-gold-primary via-gold-light to-gold-dark text-black shadow-[0_2px_10px_rgba(212,175,55,0.2)]' 
-                : 'text-stone-400 hover:text-white hover:bg-white/5'
+                ? 'bg-gold-primary/10 text-gold-light border-gold-primary/30 shadow-[0_2px_12px_rgba(212,175,55,0.06)] font-extrabold' 
+                : 'text-stone-400 border-transparent hover:text-white hover:bg-white/5'
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
@@ -662,10 +666,10 @@ export default function ScreenAdmin({
           </button>
           <button
             onClick={() => setActiveTab('staff')}
-            className={`px-4 py-2 rounded-xl text-[10px] uppercase tracking-widest font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-[10px] uppercase tracking-widest font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
               activeTab === 'staff' 
-                ? 'bg-gradient-to-r from-gold-primary via-gold-light to-gold-dark text-black shadow-[0_2px_10px_rgba(212,175,55,0.2)]' 
-                : 'text-stone-400 hover:text-white hover:bg-white/5'
+                ? 'bg-gold-primary/10 text-gold-light border-gold-primary/30 shadow-[0_2px_12px_rgba(212,175,55,0.06)] font-extrabold' 
+                : 'text-stone-400 border-transparent hover:text-white hover:bg-white/5'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -673,10 +677,10 @@ export default function ScreenAdmin({
           </button>
           <button
             onClick={() => setActiveTab('prices')}
-            className={`px-4 py-2 rounded-xl text-[10px] uppercase tracking-widest font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-[10px] uppercase tracking-widest font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
               activeTab === 'prices' 
-                ? 'bg-gradient-to-r from-gold-primary via-gold-light to-gold-dark text-black shadow-[0_2px_10px_rgba(212,175,55,0.2)]' 
-                : 'text-stone-400 hover:text-white hover:bg-white/5'
+                ? 'bg-gold-primary/10 text-gold-light border-gold-primary/30 shadow-[0_2px_12px_rgba(212,175,55,0.06)] font-extrabold' 
+                : 'text-stone-400 border-transparent hover:text-white hover:bg-white/5'
             }`}
           >
             <ClipboardList className="w-3.5 h-3.5" />
@@ -684,10 +688,10 @@ export default function ScreenAdmin({
           </button>
           <button
             onClick={() => setActiveTab('developer')}
-            className={`px-4 py-2 rounded-xl text-[10px] uppercase tracking-widest font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-[10px] uppercase tracking-widest font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
               activeTab === 'developer' 
-                ? 'bg-gradient-to-r from-gold-primary via-gold-light to-gold-dark text-black shadow-[0_2px_10px_rgba(212,175,55,0.2)]' 
-                : 'text-stone-400 hover:text-white hover:bg-white/5'
+                ? 'bg-gold-primary/10 text-gold-light border-gold-primary/30 shadow-[0_2px_12px_rgba(212,175,55,0.06)] font-extrabold' 
+                : 'text-stone-400 border-transparent hover:text-white hover:bg-white/5'
             }`}
           >
             <Zap className="w-3.5 h-3.5" />
@@ -695,10 +699,10 @@ export default function ScreenAdmin({
           </button>
           <button
             onClick={() => setActiveTab('security')}
-            className={`px-4 py-2 rounded-xl text-[10px] uppercase tracking-widest font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-[10px] uppercase tracking-widest font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
               activeTab === 'security' 
-                ? 'bg-gradient-to-r from-gold-primary via-gold-light to-gold-dark text-black shadow-[0_2px_10px_rgba(212,175,55,0.2)]' 
-                : 'text-stone-400 hover:text-white hover:bg-white/5'
+                ? 'bg-gold-primary/10 text-gold-light border-gold-primary/30 shadow-[0_2px_12px_rgba(212,175,55,0.06)] font-extrabold' 
+                : 'text-stone-400 border-transparent hover:text-white hover:bg-white/5'
             }`}
           >
             <Lock className="w-3.5 h-3.5" />
@@ -851,7 +855,7 @@ export default function ScreenAdmin({
                   const p = percent(val);
                   const barberName = barberNames[key];
 
-                  // Calculate cash/card breakdown for this specific sedia/chair
+                  // Calculate cash/card breakdown for this specific poltrona
                   const chairHistory = histories[key] || [];
                   const chairCash = chairHistory
                     .filter(item => item.paymentMethod !== 'card')
@@ -1025,7 +1029,7 @@ export default function ScreenAdmin({
                     return (
                       <div key={key} className="flex gap-2 items-end group">
                         <div className="flex-1 flex flex-col gap-1.5">
-                          <label className="text-[9px] uppercase tracking-widest text-stone-500 font-extrabold ml-1">Sedia 0{num}</label>
+                          <label className="text-[9px] uppercase tracking-widest text-stone-500 font-extrabold ml-1">Poltrona 0{num}</label>
                           <input
                             type="text"
                             value={localNames[key]}
@@ -1130,7 +1134,7 @@ export default function ScreenAdmin({
                 <div className="space-y-3 sm:space-y-2.5 max-h-[380px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
                   {localPrices.map((price) => (
                     <div key={price.id} className="flex flex-col sm:flex-row gap-3 sm:gap-2 items-stretch sm:items-center group bg-white/[0.01] hover:bg-white/[0.03] p-3 sm:p-2 rounded-xl border border-white/[0.03] hover:border-white/[0.08] transition-all">
-                      <div className="flex-1 flex flex-col gap-1 sm:gap-0">
+                      <div className="w-full sm:flex-1 flex flex-col gap-1 sm:gap-0">
                         <span className="text-[8px] uppercase tracking-widest text-stone-500 font-extrabold sm:hidden pl-1">Servizio</span>
                         <input
                           type="text"
@@ -1141,8 +1145,8 @@ export default function ScreenAdmin({
                         />
                       </div>
                       
-                      <div className="flex sm:contents gap-2 items-end">
-                        <div className="flex-1 sm:flex-none sm:w-28 flex flex-col gap-1 sm:gap-0">
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <div className="flex-1 sm:w-28 flex flex-col gap-1 sm:gap-0">
                           <span className="text-[8px] uppercase tracking-widest text-stone-500 font-extrabold sm:hidden pl-1">Importo (€)</span>
                           <input
                             type="number"
@@ -1154,7 +1158,7 @@ export default function ScreenAdmin({
                           />
                         </div>
                         
-                        <div className="w-10 flex justify-center pb-0.5 sm:pb-0">
+                        <div className="flex-none w-10 flex justify-center pt-4 sm:pt-0">
                           <button
                             onClick={() => handleRemovePrice(price.id)}
                             className="p-2.5 text-stone-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all cursor-pointer"
@@ -1494,7 +1498,7 @@ export default function ScreenAdmin({
               </div>
               <h3 className="font-serif text-2xl font-bold text-stone-100 mb-2 uppercase tracking-wide">Reset Totale</h3>
               <p className="text-sm text-stone-400 font-sans mb-8 leading-relaxed">
-                Questa operazione azzererà tutti gli incassi e la cronologia di tutte le sedie. Vuoi procedere?
+                Questa operazione azzererà tutti gli incassi e la cronologia di tutte le poltrone. Vuoi procedere?
               </p>
               <div className="flex gap-3">
                 <button
@@ -1509,6 +1513,42 @@ export default function ScreenAdmin({
                   className="flex-1 bg-red-600 text-white font-bold py-3 rounded-xl text-xs uppercase tracking-widest shadow-lg shadow-red-900/20"
                 >
                   {isResetting ? 'Sincronizzazione...' : 'Sì, Confermo'}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {showResetAfterExportConfirm && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/85 backdrop-blur-lg">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="w-full max-w-sm bg-stone-950 border border-amber-500/30 p-8 rounded-3xl text-center shadow-2xl"
+            >
+              <div className="w-16 h-16 rounded-full bg-amber-950/30 border border-amber-500/30 flex items-center justify-center mx-auto mb-6">
+                <AlertTriangle className="w-8 h-8 text-amber-500" />
+              </div>
+              <h3 className="font-serif text-2xl font-bold text-stone-100 mb-2 uppercase tracking-wide">Esportazione OK</h3>
+              <p className="text-xs tracking-widest text-amber-500 font-bold uppercase mb-4">Reset Giornaliero</p>
+              <p className="text-sm text-stone-400 font-sans mb-8 leading-relaxed">
+                Esportazione completata con successo!<br />
+                Desideri procedere ora con il <strong>reset degli incassi giornalieri</strong>?
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowResetAfterExportConfirm(false)}
+                  className="flex-1 bg-white/5 text-stone-400 font-bold py-3 rounded-xl text-xs uppercase tracking-widest border border-white/5 cursor-pointer hover:bg-white/10 transition-colors"
+                >
+                  No, Mantieni
+                </button>
+                <button
+                  onClick={handleReset}
+                  disabled={isResetting}
+                  className="flex-1 bg-amber-500 hover:bg-amber-600 text-black font-extrabold py-3 rounded-xl text-xs uppercase tracking-widest shadow-lg shadow-amber-900/20 cursor-pointer transition-colors"
+                >
+                  {isResetting ? 'Azzzeramento...' : 'Sì, Reset'}
                 </button>
               </div>
             </motion.div>

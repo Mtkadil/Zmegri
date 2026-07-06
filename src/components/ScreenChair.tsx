@@ -372,7 +372,7 @@ export default function ScreenChair({
         </button>
       ) : (
         <div className="text-[9px] uppercase tracking-[0.25em] text-red-500/60 font-medium font-sans">
-          Sessione Protetta &bull; Usa "Blocca" in alto per uscire
+          Sessione Protetta &bull; Usa "Logout" in alto per uscire
         </div>
       )}
 
@@ -396,7 +396,7 @@ export default function ScreenChair({
               
               <p className="text-xs text-stone-400 font-sans leading-relaxed mb-6">
                 Sei sicuro di voler eliminare l'ultima transazione di <strong className="text-red-400 font-semibold font-mono text-sm">+{recentTransaction.amount}€</strong> delle ore <span className="font-mono text-stone-200">{recentTransactionTime}</span>?<br />
-                Il totale della sedia verrà ricalcolato.
+                Il totale della poltrona verrà ricalcolato.
               </p>
 
               <div className="flex gap-3">

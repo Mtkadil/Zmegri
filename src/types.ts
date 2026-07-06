@@ -1,6 +1,6 @@
 export interface Chair {
   id: string; // e.g., 'chair1', 'chair2', 'chair3', 'chair4'
-  name: string; // e.g., 'Sedia 1', 'Sedia 2', etc.
+  name: string; // e.g., 'Poltrona 1', 'Poltrona 2', etc.
   total: number;
 }
 
